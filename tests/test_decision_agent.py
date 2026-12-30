@@ -12,7 +12,7 @@ from app.agents.decision_agent import decision_agent
         ({"unclear_details": True}, "HUMAN_HANDOFF", True),
         ({"next_action": "SLOT_AVAILABLE", "proposed_slot": "SLOT_2", "assigned_technician": "T101"}, "RESCHEDULE_PENDING_CONFIRMATION", False),
         ({"next_action": "OFFER_ALTERNATIVE", "decision_reason": "Alternative available"}, "OFFER_ALTERNATIVE", False),
-        ({"next_action": "HUMAN_HANDOFF"}, "HUMAN_HANDOFF", True),
+        ({"next_action": "HUMAN_HANDOFF", "decision_reason": "No suitable slot was found."}, "HUMAN_HANDOFF", True),
         ({"intent": "CANCEL"}, "CANCEL", False),
         ({"intent": "CONFIRM", "appliance_problem": "Fridge not cooling"}, "SCHEDULE", False),
         ({"intent": "CONFIRM"}, "HUMAN_HANDOFF", True),
