@@ -16,6 +16,18 @@ from app.agents.booking_agent import booking_agent
 from app.agents.rag_agent import rag_workflow_agent
 
 
+def track_agent_execution(agent_name: str, agent_function):
+    """Wrap a graph node and record its execution in the shared state."""
+    def tracked_node(state: AgentState) -> dict:
+        result = agent_function(state) or {}
+        return {
+            **result,
+            "execution_history": [agent_name]
+        }
+
+    return tracked_node
+
+
 # Route from START
 def route_from_start(state: AgentState) -> str:
 
@@ -105,27 +117,48 @@ workflow = StateGraph(AgentState)
 
 
 # Register nodes
-workflow.add_node("calling_agent", calling_agent)
-workflow.add_node("detail_agent", detail_agent)
-workflow.add_node("scheduling_agent", scheduling_agent)
-workflow.add_node("decision_agent", decision_agent)
-workflow.add_node("human_review", human_review)
-workflow.add_node("persistence_agent", persistence_agent)
+workflow.add_node(
+    "calling_agent",
+    track_agent_execution("calling_agent", calling_agent)
+)
+workflow.add_node(
+    "detail_agent",
+    track_agent_execution("detail_agent", detail_agent)
+)
+workflow.add_node(
+    "scheduling_agent",
+    track_agent_execution("scheduling_agent", scheduling_agent)
+)
+workflow.add_node(
+    "decision_agent",
+    track_agent_execution("decision_agent", decision_agent)
+)
+workflow.add_node(
+    "human_review",
+    track_agent_execution("human_review", human_review)
+)
+workflow.add_node(
+    "persistence_agent",
+    track_agent_execution("persistence_agent", persistence_agent)
+)
 
 workflow.add_node(
     "reschedule_confirmation_agent",
-    reschedule_confirmation_agent
+    track_agent_execution(
+        "reschedule_confirmation_agent",
+        reschedule_confirmation_agent
+    )
 )
 
 workflow.add_node(
     "booking_agent",
-    booking_agent
+    track_agent_execution("booking_agent", booking_agent)
 )
 
 # RAG node
 workflow.add_node(
     "rag_workflow_agent",
-    rag_workflow_agent
+    track_agent_execution("rag_workflow_agent", rag_workflow_agent)
 )
 
 
