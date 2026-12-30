@@ -1,4 +1,6 @@
-
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Optional, Literal
 
 from pydantic import BaseModel, Field
@@ -23,7 +25,7 @@ class RepairDetails(BaseModel):
         description="The customer's preferred technician visit time."
     )
 
-    language: Literal["English", "Hindi", "Unknown"] = Field(
+    language: Literal["English", "Hindi", "Marathi", "Unknown"] = Field(
         description="The language used by the customer."
     )
 
@@ -36,6 +38,37 @@ class RepairDetails(BaseModel):
         default=False,
         description="True if important information is ambiguous or cannot be confidently extracted."
     )
+
+
+@lru_cache(maxsize=1)
+def load_training_examples() -> list[dict]:
+    dataset_path = (
+        Path(__file__).resolve().parents[2]
+        / "samples"
+        / "training_data.jsonl"
+    )
+
+    with dataset_path.open(encoding="utf-8") as dataset_file:
+        return [
+            json.loads(line)
+            for line in dataset_file
+            if line.strip()
+        ]
+
+
+def format_training_examples() -> str:
+    examples = load_training_examples()
+    formatted_examples = []
+
+    for index, example in enumerate(examples, start=1):
+        formatted_examples.append(
+            f"Example {index}:\n"
+            f"Customer message: {example['input']}\n"
+            f"Expected extracted details: "
+            f"{json.dumps(example['output'], ensure_ascii=False)}"
+        )
+
+    return "\n\n".join(formatted_examples)
 
 
 def detail_agent(state: AgentState) -> dict:
@@ -51,6 +84,8 @@ def detail_agent(state: AgentState) -> dict:
     llm = get_llm()
     structured_llm = llm.with_structured_output(RepairDetails)
 
+    examples = format_training_examples()
+
     prompt = f"""
     You are a repair appointment assistant.
 
@@ -59,24 +94,30 @@ def detail_agent(state: AgentState) -> dict:
     1. Appliance problem
     2. Address landmark
     3. Preferred visit time
-    4. Language used
+    4. Language used (English, Hindi, Marathi, or Unknown)
     5. Whether the issue is urgent or potentially dangerous
     6. Whether important details are unclear
 
     Rules:
-    - The customer may speak Hindi or English.
+    - The customer may speak English, Hindi, or Marathi.
     - Understand informal language.
+    - Use the examples as guidance for the expected extraction format.
+    - Do not copy example values into the customer's result.
     - Do not invent missing information.
     - Use null for information not provided.
     - Mark unclear_details as true if the customer gives an uncertain,
-    vague, or non-specific visit time.
+      vague, or non-specific visit time.
     - Examples of vague times include:
-    "sometime after lunch", "maybe in the evening",
-    "whenever possible", "around afternoon",
-    "not sure about the time".
+      "sometime after lunch", "maybe in the evening",
+      "whenever possible", "around afternoon",
+      "not sure about the time".
     - Do not treat a vague time as a confirmed appointment slot.
     - Treat burning smells, smoke, sparks, and similar danger indicators as urgent.
 
+    Training examples:
+    {examples}
+
+    Now extract details from this new customer message.
     Customer message:
     {customer_input}
     """
