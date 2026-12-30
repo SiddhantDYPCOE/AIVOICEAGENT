@@ -32,8 +32,9 @@ class AgentState(TypedDict):
     preferred_time: Optional[str]
     language: Optional[str]
 
-    # Conversation history
+    # Conversation and workflow execution history
     transcript: Annotated[list[ConversationEntry], operator.add]
+    execution_history: Annotated[list[str], operator.add]
 
     # Decision Agent information
     next_action: Optional[str]
