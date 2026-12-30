@@ -1,13 +1,3 @@
-"""
-Run only the 8 assignment-required Shramii scenarios.
-
-Usage (from the project root):
-    python test_scenario.py
-
-This runner selects the existing pytest tests for the required scenarios.
-It does not run the full test suite.
-"""
-
 import sys
 
 import pytest
