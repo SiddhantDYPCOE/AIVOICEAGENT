@@ -1,4 +1,3 @@
-
 from typing import Optional, Literal
 
 from pydantic import BaseModel, Field
@@ -23,7 +22,7 @@ class RepairDetails(BaseModel):
         description="The customer's preferred technician visit time."
     )
 
-    language: Literal["English", "Hindi", "Unknown"] = Field(
+    language: Literal["English", "Hindi", "Marathi", "Unknown"] = Field(
         description="The language used by the customer."
     )
 
@@ -59,12 +58,12 @@ def detail_agent(state: AgentState) -> dict:
     1. Appliance problem
     2. Address landmark
     3. Preferred visit time
-    4. Language used
+    4. Language used (English, Hindi, Marathi, or Unknown)
     5. Whether the issue is urgent or potentially dangerous
     6. Whether important details are unclear
 
     Rules:
-    - The customer may speak Hindi or English.
+    - The customer may speak English, Hindi, or Marathi.
     - Understand informal language.
     - Do not invent missing information.
     - Use null for information not provided.
