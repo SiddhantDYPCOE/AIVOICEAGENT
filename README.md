@@ -165,11 +165,12 @@ See [Database Design](docs/database_design.md) for the schema responsibilities, 
 
 ## LangSmith traces
 
-When LangSmith environment variables are configured, workflow runs can be traced in the configured LangSmith project. The assignment demonstration should include:
-- One successful supported FAQ/RAG question trace.
-- One unsupported question trace that ends in human handoff.
+When LangSmith environment variables are configured, workflow runs can be traced in the configured LangSmith project. The following publicly shared traces provide examples of workflow execution and human-handoff handling:
 
-Do not publish API keys or traces containing private customer information. The assignment uses mock data.
+1. **Agent workflow execution:** [View public trace](https://aws.smith.langchain.com/public/397cab05-ef09-4cdb-b176-db38426aba74/r/01a2c4f9-20f7-7163-ac3c-0796da089ce8?start_time=2026-12-30T03%3A23%3A10.96703Z)
+2. **Unclear customer confirmation / human handoff:** [View public trace](https://aws.smith.langchain.com/public/a9c16473-8b89-41bd-af26-4e37d6002af2/r/01a2c4f6-6abc-761f-8ca3-3e902e27b0e7?start_time=2026-12-30T03%3A20%3A13.244907Z)
+
+These links are shared publicly. Review trace contents for sensitive information before distributing them. Do not publish API keys or private customer information.
 
 ## Limitations
 
