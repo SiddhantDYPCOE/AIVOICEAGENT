@@ -15,6 +15,12 @@ A text-based Voice AI Agent prototype for a home-appliance repair service. It si
 - **Workflow:** LangGraph connects the agents with conditional routing and pause/resume confirmation.
 - **Tracing:** LangSmith can capture workflow traces when configured.
 
+## LangGraph Workflow
+
+The following diagram is generated directly from the compiled LangGraph workflow using `graph.get_graph().draw_mermaid_png()`.
+
+![Shramii Voice AI Agent LangGraph Workflow](workflow_diagram.png)
+
 ## Technology
 
 - Python
@@ -41,6 +47,7 @@ A text-based Voice AI Agent prototype for a home-appliance repair service. It si
 │   ├── training_data.jsonl     # 10 structured language examples
 │   └── evaluate_training_data.py
 ├── tests/                      # Automated unit and end-to-end workflow tests
+├── workflow_diagram.png        # Generated LangGraph workflow diagram
 ├── pytest.ini
 └── requirements.txt
 ~~~
@@ -60,7 +67,6 @@ A text-based Voice AI Agent prototype for a home-appliance repair service. It si
 ~~~bash
 git clone https://github.com/SiddhantDYPCOE/AIVOICEAGENT.git
 cd AIVOICEAGENT
-git checkout automated-test-suite
 ~~~
 
 ### 2. Create and activate a virtual environment
