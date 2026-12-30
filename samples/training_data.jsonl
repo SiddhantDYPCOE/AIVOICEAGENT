@@ -1,4 +1,3 @@
-
 {"input":"My refrigerator is not cooling properly. I live near City Mall and prefer tomorrow morning.","output":{"appliance_problem":"Refrigerator is not cooling properly","landmark":"Near City Mall","preferred_time":"Tomorrow morning","language":"English","urgent":false,"unclear_details":false}}
 {"input":"My washing machine is making a loud noise. I am near the railway station. Please come around 3 PM.","output":{"appliance_problem":"Washing machine making a loud noise","landmark":"Near the railway station","preferred_time":"3 PM","language":"English","urgent":false,"unclear_details":false}}
 {"input":"There is a burning smell coming from my AC. My house is near Shivaji Chowk.","output":{"appliance_problem":"Burning smell coming from AC","landmark":"Near Shivaji Chowk","preferred_time":null,"language":"English","urgent":true,"unclear_details":false}}
