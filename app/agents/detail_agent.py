@@ -1,3 +1,6 @@
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Optional, Literal
 
 from pydantic import BaseModel, Field
@@ -37,6 +40,37 @@ class RepairDetails(BaseModel):
     )
 
 
+@lru_cache(maxsize=1)
+def load_training_examples() -> list[dict]:
+    dataset_path = (
+        Path(__file__).resolve().parents[2]
+        / "samples"
+        / "training_data.jsonl"
+    )
+
+    with dataset_path.open(encoding="utf-8") as dataset_file:
+        return [
+            json.loads(line)
+            for line in dataset_file
+            if line.strip()
+        ]
+
+
+def format_training_examples() -> str:
+    examples = load_training_examples()
+    formatted_examples = []
+
+    for index, example in enumerate(examples, start=1):
+        formatted_examples.append(
+            f"Example {index}:\n"
+            f"Customer message: {example['input']}\n"
+            f"Expected extracted details: "
+            f"{json.dumps(example['output'], ensure_ascii=False)}"
+        )
+
+    return "\n\n".join(formatted_examples)
+
+
 def detail_agent(state: AgentState) -> dict:
 
     customer_input = state.get("detail_input", "").strip()
@@ -49,6 +83,8 @@ def detail_agent(state: AgentState) -> dict:
 
     llm = get_llm()
     structured_llm = llm.with_structured_output(RepairDetails)
+
+    examples = format_training_examples()
 
     prompt = f"""
     You are a repair appointment assistant.
@@ -65,17 +101,23 @@ def detail_agent(state: AgentState) -> dict:
     Rules:
     - The customer may speak English, Hindi, or Marathi.
     - Understand informal language.
+    - Use the examples as guidance for the expected extraction format.
+    - Do not copy example values into the customer's result.
     - Do not invent missing information.
     - Use null for information not provided.
     - Mark unclear_details as true if the customer gives an uncertain,
-    vague, or non-specific visit time.
+      vague, or non-specific visit time.
     - Examples of vague times include:
-    "sometime after lunch", "maybe in the evening",
-    "whenever possible", "around afternoon",
-    "not sure about the time".
+      "sometime after lunch", "maybe in the evening",
+      "whenever possible", "around afternoon",
+      "not sure about the time".
     - Do not treat a vague time as a confirmed appointment slot.
     - Treat burning smells, smoke, sparks, and similar danger indicators as urgent.
 
+    Training examples:
+    {examples}
+
+    Now extract details from this new customer message.
     Customer message:
     {customer_input}
     """
